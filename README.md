@@ -6,11 +6,11 @@
 
 1. 打开本仓库的 [Releases](https://github.com/lzyscg/lyrics-agent/releases)。
 2. 下载 `Pi-Lyrics-Station-Windows-x64-internal.zip`。
-3. 解压到本地路径（支持中文和空格路径）。
-4. 双击解压目录中的 `启动生产台.cmd`。
-5. 首次使用双击 `修改模型配置.cmd`，填写生产环境的 OpenCode API Key。
+3. 解压到本地路径（支持中文和空格路径）；压缩包内的目录名为 `PiLyrics`。
+4. 双击 `PiLyrics\\启动生产台.cmd`。
+5. 首次使用双击 `PiLyrics\\修改模型配置.cmd`，填写生产环境的 OpenCode API Key。
 
-停止服务请双击 `停止生产台.cmd`。详细说明在压缩包内的 `交付说明-请先阅读.md` 和 `使用说明-Windows.md`。
+停止服务请双击 `PiLyrics\\停止生产台.cmd`。详细说明在压缩包内的 `交付说明-请先阅读.md` 和 `使用说明-Windows.md`。
 
 ## 当前包边界
 
