@@ -1,2 +1,2 @@
-3886c8f74a84dec8b2e85fd64b1637a6b73b8df92b7c02a1e3177c0bd8b748c4  Pi-Lyrics-Station-Windows-x64-internal.zip
-3886c8f74a84dec8b2e85fd64b1637a6b73b8df92b7c02a1e3177c0bd8b748c4  Pi-Lyrics-Station-Windows-x64-internal-v7.zip
+f6b5daee6b9959e5c0a75fe08afb624c09e262bdc00d16fa0c54d3ef474553a2  Pi-Lyrics-Station-Windows-x64-internal.zip
+f6b5daee6b9959e5c0a75fe08afb624c09e262bdc00d16fa0c54d3ef474553a2  Pi-Lyrics-Station-Windows-x64-internal-v7.zip
