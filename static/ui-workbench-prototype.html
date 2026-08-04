@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pi 歌词生产工作台 · UI 原型</title>
+  <style>
+    :root {
+      --ink: #182235;
+      --muted: #6f7b8e;
+      --line: #dde3ec;
+      --line-strong: #cbd5e1;
+      --canvas: #f3f5f8;
+      --panel: #fff;
+      --navy: #151d2c;
+      --blue: #5577f2;
+      --blue-soft: #eef2ff;
+      --green: #17845d;
+      --green-soft: #edf9f3;
+      --amber: #b66b17;
+      --amber-soft: #fff7e9;
+      --red: #c94c5c;
+      --red-soft: #fff2f4;
+      --radius: 12px;
+      --shadow: 0 10px 30px rgba(24, 34, 53, .06);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--canvas); font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .topbar { min-height: 68px; display: flex; align-items: center; justify-content: space-between; padding: 12px 28px; background: var(--navy); color: #fff; }
+    .brand, .top-actions, .header-actions, .chips, .metric-row, .task-meta, .filter-row, .agent-title { display: flex; align-items: center; }
+    .brand { gap: 11px; }
+    .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: var(--blue); font: 800 16px ui-monospace, Menlo, monospace; }
+    .eyebrow { margin: 0; color: #8492a8; font: 700 9px/1.5 ui-monospace, Menlo, monospace; letter-spacing: .14em; }
+    .brand h1 { margin: 1px 0 0; font-size: 17px; letter-spacing: .01em; }
+    .brand h1 span { color: #9db2ff; font-weight: 500; }
+    .top-actions { gap: 10px; color: #cbd4e2; font-size: 11px; }
+    .preview-chip, .status-live, .chip, .metric { border-radius: 999px; }
+    .preview-chip { padding: 5px 8px; border: 1px solid rgba(189, 202, 236, .2); color: #aebde5; font: 700 9px ui-monospace, Menlo, monospace; }
+    .status-live { display: inline-flex; gap: 7px; align-items: center; }
+    .status-live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #42cf9a; box-shadow: 0 0 0 4px rgba(66, 207, 154, .11); }
+    main { max-width: 1680px; padding: 18px 22px 56px; margin: auto; }
+    .panel { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); box-shadow: var(--shadow); }
+    .composer { overflow: hidden; margin-bottom: 14px; }
+    .composer-head { min-height: 58px; padding: 13px 17px; display: flex; justify-content: space-between; align-items: center; }
+    .composer-head h2, .workspace-head h2, .section-title h2 { margin: 2px 0 0; font-size: 16px; }
+    .composer-body { display: none; padding: 16px 17px 18px; border-top: 1px solid var(--line); background: #fcfdff; }
+    .composer.open .composer-body { display: block; }
+    .button { padding: 8px 11px; border: 1px solid #d1d9e6; border-radius: 8px; color: #344054; background: #fff; font-size: 11px; transition: .16s ease; }
+    .button:hover { border-color: #9db0d8; background: #f7f9ff; }
+    .button.primary { border-color: var(--blue); background: var(--blue); color: #fff; }
+    .button.ghost { border-color: transparent; background: transparent; color: #5870c4; }
+    .template-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .template-card { position: relative; padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: #fff; cursor: pointer; }
+    .template-card.selected { border-color: #8da6ff; box-shadow: 0 0 0 3px rgba(85, 119, 242, .10); background: #f8faff; }
+    .template-card.draft { opacity: .58; cursor: not-allowed; }
+    .template-card b { display: block; font-size: 12px; }
+    .template-card p { min-height: 29px; margin: 5px 0 8px; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .template-card span { color: #6880d4; font: 700 9px ui-monospace, Menlo, monospace; }
+    .form-grid { display: grid; grid-template-columns: 1.2fr 1.2fr .85fr .85fr; gap: 10px; }
+    label { display: grid; gap: 6px; color: #536176; font-size: 10px; }
+    label small { color: #9aa5b4; }
+    .wide { grid-column: span 2; }
+    input, textarea, select { width: 100%; padding: 9px 10px; outline: none; border: 1px solid #d8e0eb; border-radius: 8px; color: var(--ink); background: #fff; font-size: 11px; }
+    textarea { min-height: 80px; resize: vertical; }
+    input:focus, textarea:focus, select:focus { border-color: #8ca6ff; box-shadow: 0 0 0 3px rgba(85, 119, 242, .1); }
+    .field-note { grid-column: span 4; margin: 0; color: var(--muted); font-size: 10px; }
+    .composer-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; }
+    .model-summary { color: var(--muted); font-size: 10px; }
+    .model-summary b { color: #44526a; }
+    .workspace { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 14px; align-items: start; }
+    .task-rail { position: sticky; top: 12px; padding: 14px; }
+    .rail-head { display: flex; align-items: flex-start; justify-content: space-between; }
+    .rail-head h2 { margin: 2px 0 0; font-size: 15px; }
+    .count { min-width: 25px; padding: 4px 7px; border-radius: 999px; color: #667288; background: #f0f3f7; text-align: center; font: 700 10px ui-monospace, Menlo, monospace; }
+    .filter-row { flex-wrap: wrap; gap: 5px; margin: 13px 0 9px; }
+    .filter { padding: 4px 7px; border: 1px solid var(--line); border-radius: 999px; color: #677388; background: #fff; font-size: 9px; }
+    .filter.active { color: #4964c7; border-color: #b9c8ff; background: var(--blue-soft); }
+    .task-list { display: grid; gap: 8px; }
+    .task { padding: 11px; border: 1px solid var(--line); border-radius: 9px; background: #fbfcfe; cursor: pointer; }
+    .task.active { border-color: #99aeff; box-shadow: 0 0 0 3px rgba(85, 119, 242, .09); background: #fff; }
+    .task-title { display: flex; gap: 8px; align-items: flex-start; }
+    .task-dot { width: 7px; height: 7px; margin-top: 5px; border-radius: 50%; flex: 0 0 auto; background: #8d98aa; }
+    .task-dot.running { background: var(--blue); box-shadow: 0 0 0 4px rgba(85, 119, 242, .10); }
+    .task-dot.delivered { background: var(--green); }
+    .task-dot.waiting { background: #dc9a3b; }
+    .task b { display: block; font-size: 11px; line-height: 1.4; }
+    .task code { display: block; margin-top: 2px; color: #95a0b0; font-size: 8px; }
+    .task-meta { flex-wrap: wrap; gap: 4px; margin-top: 7px; color: var(--muted); font-size: 9px; }
+    .task-rounds { margin-top: 8px; padding: 8px 0 0 15px; border-top: 1px solid #e7ebf1; }
+    .version-row { position: relative; display: grid; grid-template-columns: 12px 1fr auto; gap: 5px; align-items: center; padding: 3px 0; color: #627087; font-size: 9px; }
+    .version-row::before { content: ""; position: absolute; left: 4px; top: -6px; width: 1px; height: 17px; background: #d8dee9; }
+    .version-dot { position: relative; z-index: 1; width: 9px; height: 9px; border: 2px solid #a4b0c1; border-radius: 50%; background: #fff; }
+    .version-dot.pass { border-color: var(--green); }.version-dot.reject { border-color: #dd9a3c; }
+    .trace { min-width: 0; padding: 16px; }
+    .workspace-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 13px; }
+    .case-id { margin: 5px 0 0; color: #8491a4; font: 10px/1.4 ui-monospace, Menlo, monospace; }
+    .header-actions { flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+    .chip { padding: 5px 8px; color: #5c697d; background: #f0f2f6; font: 700 9px ui-monospace, Menlo, monospace; }
+    .chip.live { color: #157555; background: var(--green-soft); }.chip.amber { color: #96601c; background: var(--amber-soft); }
+    .case-summary { display: grid; grid-template-columns: 1.3fr repeat(4, auto); gap: 8px; align-items: stretch; padding: 10px; border: 1px solid #d9e1f2; border-radius: 9px; background: #f8faff; }
+    .case-summary strong { font-size: 12px; }.case-summary p { margin: 4px 0 0; color: var(--muted); font-size: 10px; }
+    .metric { min-width: 78px; padding: 7px 9px; border: 1px solid #e2e7f0; background: #fff; }
+    .metric b { display: block; color: #43516b; font-size: 12px; }.metric span { color: #8994a5; font-size: 8px; }
+    .lane-board { position: relative; min-width: 900px; margin-top: 14px; overflow: hidden; border: 1px solid var(--line-strong); border-radius: 10px; background: #fafbfc; }
+    .lane-heads, .turn-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .lane-head { display: flex; gap: 8px; align-items: center; min-height: 75px; padding: 11px; border-right: 1px solid var(--line-strong); background: #f3f5f8; }
+    .lane-head:last-child { border-right: 0; }
+    .lane-icon { width: 27px; height: 27px; display: grid; place-items: center; border: 1px solid #b9c9ff; border-radius: 7px; color: #4969d5; background: #eef2ff; font: 700 12px ui-monospace, Menlo, monospace; }
+    .lane-head.review .lane-icon { color: #16845d; border-color: #afdfc6; background: #effbf5; }
+    .agent-title { min-width: 0; justify-content: space-between; flex: 1; gap: 8px; }.agent-title b { font-size: 11px; }.agent-title small { display: block; margin-top: 2px; overflow: hidden; color: var(--muted); font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+    .agent-state { color: #66748a; font-size: 9px; }.agent-state.running { color: #4969d5; }.agent-state.done { color: #158059; }
+    .timeline { position: relative; }
+    .version-divider { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-top: 1px solid #dfe5ed; border-bottom: 1px solid #e4e9f0; color: #637086; background: #fff; font-size: 10px; }
+    .version-divider::before, .version-divider::after { content: ""; height: 1px; flex: 1; background: #e3e8ef; }
+    .version-divider b { color: #41506a; }.version-divider .tag { padding: 3px 6px; border-radius: 5px; font-size: 8px; }.tag.fail { color: #a1591d; background: var(--amber-soft); }.tag.pass { color: #187653; background: var(--green-soft); }
+    .turn-row { min-height: 54px; border-bottom: 1px solid #e4e9f0; }
+    .turn-slot { position: relative; min-height: 54px; padding: 12px; border-right: 1px solid #e2e7ef; }.turn-slot:last-child { border-right: 0; }
+    .turn-card { position: relative; padding: 10px; border: 1px solid #cbd8ff; border-radius: 8px; background: #fff; box-shadow: 0 4px 13px rgba(49, 79, 146, .06); }
+    .turn-card.review { border-color: #b9e3cf; }.turn-card.active { box-shadow: 0 0 0 3px rgba(85, 119, 242, .1); }
+    .turn-card::after { content: ""; position: absolute; top: 50%; right: -30px; width: 29px; height: 1px; background: #8ea6f9; }.turn-card::before { content: "›"; position: absolute; top: calc(50% - 8px); right: -31px; color: #6e8af4; font-size: 16px; line-height: 16px; }
+    .turn-slot:last-child .turn-card::after, .turn-slot:last-child .turn-card::before { display: none; }
+    .card-head { display: flex; align-items: flex-start; gap: 7px; }.card-num { width: 18px; height: 18px; display: grid; place-items: center; border-radius: 5px; color: #fff; background: var(--blue); font: 700 8px ui-monospace, Menlo, monospace; }.turn-card.review .card-num { background: var(--green); }
+    .card-head strong { display: block; font-size: 10px; }.card-head small { display: block; margin-top: 2px; color: #8b97a8; font: 8px ui-monospace, Menlo, monospace; }
+    .state { margin-left: auto; padding: 3px 5px; border-radius: 5px; color: #647187; background: #f0f3f7; font-size: 8px; }.state.done { color: #167852; background: var(--green-soft); }.state.running { color: #4767d2; background: var(--blue-soft); }
+    .card-section { margin-top: 8px; }.card-label { display: flex; justify-content: space-between; color: #8793a5; font: 700 8px ui-monospace, Menlo, monospace; }.card-section p, .card-section pre { margin: 4px 0 0; color: #48566d; font-size: 9px; line-height: 1.55; white-space: pre-wrap; }
+    details { margin-top: 7px; padding-top: 7px; border-top: 1px solid #edf0f4; } summary { color: #66748b; cursor: pointer; font-size: 9px; } details pre { max-height: 114px; overflow: auto; padding: 7px; border-radius: 5px; color: #556176; background: #f7f8fa; font-size: 8px; }
+    .system-event { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; min-height: 45px; padding: 8px 12px; border-bottom: 1px solid #e4e9f0; background: #fffdf8; }.system-event::before, .system-event::after { content: ""; height: 1px; background: #e7c895; }.system-chip { padding: 6px 9px; border: 1px solid #edcb94; border-radius: 7px; color: #90601d; background: var(--amber-soft); text-align: center; font-size: 9px; }.system-chip b { display: block; font-size: 10px; }
+    .route-note { grid-column: 1 / -1; margin: -4px 0 0; color: #617085; text-align: center; font-size: 8px; }.route-note.repair { color: #ba5a65; }.route-note.approval { color: #167e58; }
+    .artifact { margin-top: 14px; padding: 15px; }.section-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }.artifact-grid { display: grid; grid-template-columns: 1fr 1.05fr 1fr; gap: 12px; }.artifact-box { min-width: 0; padding: 11px; border: 1px solid var(--line); border-radius: 9px; background: #fcfdff; }.artifact-box h3 { margin: 0 0 9px; font-size: 11px; }.tabs { display: flex; gap: 5px; margin-bottom: 9px; }.tabs button { padding: 4px 7px; border: 1px solid var(--line); border-radius: 999px; color: #66748b; background: #fff; font-size: 9px; }.tabs button.active { color: #4868cf; border-color: #b8c8ff; background: var(--blue-soft); }
+    .lyric { min-height: 250px; margin: 0; color: #364258; font: 11px/1.82 "Songti SC", "STSong", serif; white-space: pre-wrap; }.diff-row { display: grid; grid-template-columns: 20px 1fr; gap: 7px; padding: 6px 0; border-bottom: 1px solid #edf0f4; font-size: 10px; }.diff-row b { color: #92a0b2; }.diff-row.changed { padding: 7px; border-radius: 6px; background: #fff8ed; }.diff-row del { display: block; color: #a7767a; }.diff-row ins { display: block; margin-top: 3px; color: #287a5a; text-decoration: none; }.quality-list { display: grid; gap: 7px; }.quality { display: flex; align-items: center; justify-content: space-between; gap: 9px; padding: 7px; border-radius: 6px; background: #f7faf8; color: #4b5d6b; font-size: 9px; }.quality b { color: #177a57; font-size: 9px; }.quality.warning { background: #fff8ed; }.quality.warning b { color: #a9661e; }
+    .delivery-box { border-color: #b8e1ca; background: #f4fbf7; }.delivery-box .lyric { color: #294f40; }.delivery-meta { margin-top: 9px; padding-top: 9px; border-top: 1px solid #d7eddf; color: #5d776b; font-size: 9px; line-height: 1.65; }
+    .prototype-note { margin: 13px 0 0; color: #8792a2; text-align: center; font-size: 10px; }
+    @media (max-width: 980px) { .workspace { grid-template-columns: 1fr; }.task-rail { position: static; }.task-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }.lane-board { overflow-x: auto; }.artifact-grid { grid-template-columns: 1fr; }.case-summary { grid-template-columns: 1fr repeat(2, auto); }.template-grid { grid-template-columns: 1fr; }.form-grid { grid-template-columns: 1fr 1fr; }.field-note { grid-column: span 2; }.wide { grid-column: span 2; } }
+    @media (max-width: 620px) { main { padding: 12px; }.topbar { padding: 11px 14px; }.top-actions { display: none; }.task-list { grid-template-columns: 1fr; }.form-grid { grid-template-columns: 1fr; }.wide, .field-note { grid-column: span 1; }.composer-footer, .workspace-head { align-items: stretch; flex-direction: column; }.header-actions { justify-content: flex-start; }.case-summary { grid-template-columns: 1fr 1fr; }.case-summary > :first-child { grid-column: span 2; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">P</span><div><p class="eyebrow">PI PRODUCTION CONSOLE · PROTOTYPE</p><h1>歌曲生产对话泳道 <span>Lite</span></h1></div></div>
+    <div class="top-actions"><span class="preview-chip">UI / UX v0 · 模拟数据</span><span class="status-live">工作台预览</span></div>
+  </header>
+  <main>
+    <section id="composer" class="panel composer">
+      <div class="composer-head"><div><p class="eyebrow">NEW PRODUCTION</p><h2>新建歌词生产任务</h2></div><button class="button primary" onclick="toggleComposer()"><span id="composerAction">展开生产物料</span></button></div>
+      <div class="composer-body">
+        <p class="eyebrow" style="margin-bottom:8px">01 · 选择风格模板</p>
+        <div class="template-grid">
+          <article class="template-card selected" onclick="selectTemplate(this)"><b>山歌民歌 <span style="float:right">ACTIVE / v1</span></b><p>围绕单一生活事件、口头唱法和起承转合生成四段十六行歌词。</p><span>5 个输入字段 · 独立审核</span></article>
+          <article class="template-card draft"><b>年轻流行 <span style="float:right">DRAFT / v1</span></b><p>尚未完成真实 Pi 验收，暂不可创建生产任务。</p><span>等待激活</span></article>
+          <article class="template-card draft"><b>中年叙事 <span style="float:right">PLANNED</span></b><p>未来模板预留位；不会影响当前山歌生产链。</p><span>未配置</span></article>
+        </div>
+        <p class="eyebrow" style="margin:0 0 8px">02 · 填写生产物料</p>
+        <div class="form-grid">
+          <label class="wide">对标歌词 <small>必填 · 作为本次生成的参考素材</small><textarea>山风吹过青石坡
+阿妹河边洗衣裳
+隔岸歌声随水响
+月光照在山梁上</textarea></label>
+          <label>金句 <small>选填</small><input value="我的那个心上人"></label>
+          <label>意象 <small>选填 · 逗号分隔</small><input value="青石坡，河水，月光"></label>
+          <label>规避词 <small>选填 · 允许少量偶发</small><input value="永远，注定"></label>
+          <label>韵脚 <small>选填</small><input value="ang"></label>
+          <p class="field-note">模板决定不可覆盖的核心风格与 16 行 / 四段四行结构。所有 Agent 的 Provider、Model、Thinking 在创建时锁定。</p>
+        </div>
+        <div class="composer-footer"><span class="model-summary"><b>本次模拟配置：</b>总控 DeepSeek / medium · 生成 DeepSeek / high · 审核 DeepSeek / high</span><div><button class="button" onclick="alert('原型模式：此按钮不会调用模型。')">保存草稿</button> <button class="button primary" onclick="alert('原型模式：此按钮不会创建真实 Case。')">开始真实生产</button></div></div>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <aside class="panel task-rail">
+        <div class="rail-head"><div><p class="eyebrow">PRODUCTIONS</p><h2>生产任务</h2></div><span class="count">12</span></div>
+        <div class="filter-row"><button class="filter active">全部</button><button class="filter">运行中</button><button class="filter">待处理</button><button class="filter">山歌</button></div>
+        <div class="task-list">
+          <article class="task active" onclick="selectTask(this, '河边的山歌')"><div class="task-title"><i class="task-dot running"></i><div><b>河边的山歌</b><code>case-20260729-093126-6b1cc</code></div></div><div class="task-meta"><span>山歌民歌 / v1</span><span>·</span><span>5 个 Agent 轮次</span></div><div class="task-rounds"><div class="version-row"><i class="version-dot reject"></i><span>歌词 v1</span><small>硬门打回</small></div><div class="version-row"><i class="version-dot pass"></i><span>歌词 v2</span><small>审核通过</small></div></div></article>
+          <article class="task" onclick="selectTask(this, '你给我赶歌试什么')"><div class="task-title"><i class="task-dot waiting"></i><div><b>你给我赶歌试什么</b><code>case-20260728-111655-3353b</code></div></div><div class="task-meta"><span>山歌民歌 / v1</span><span>·</span><span>等待人工</span></div></article>
+          <article class="task" onclick="selectTask(this, '你的歌声飘过那条河')"><div class="task-title"><i class="task-dot delivered"></i><div><b>你的歌声飘过那条河</b><code>case-20260724-184801-1cb8a</code></div></div><div class="task-meta"><span>山歌民歌 / v1</span><span>·</span><span>已交付</span></div></article>
+        </div>
+      </aside>
+
+      <section class="panel trace">
+        <div class="workspace-head"><div><p class="eyebrow">CONVERSATION TRACE</p><h2 id="caseTitle">河边的山歌</h2><p class="case-id">case-20260729-093126-6b1cc · 山歌民歌 / v1 · 模板摘要已冻结</p></div><div class="header-actions"><span class="chip">v2</span><span class="chip">5 个 Agent 轮次</span><span class="chip amber">1 次返修</span><span class="chip live">审核中</span></div></div>
+        <div class="case-summary"><div><strong>当前生产状态：审核歌词 v2</strong><p>生成 v1 已被代码硬门拦截；定点返修后，v2 正在独立冷审。</p></div><div class="metric"><b>山歌 / v1</b><span>模板与版本</span></div><div class="metric"><b>1 / 3</b><span>返修预算</span></div><div class="metric"><b>v2</b><span>当前歌词</span></div><div class="metric"><b>审核 Agent</b><span>当前节点</span></div></div>
+
+        <div class="lane-board">
+          <div class="lane-heads">
+            <div class="lane-head"><span class="lane-icon">总</span><div class="agent-title"><div><b>总控 Agent</b><small>Case 持久 Session · DeepSeek / medium</small></div><span class="agent-state done">等待</span></div></div>
+            <div class="lane-head"><span class="lane-icon">生</span><div class="agent-title"><div><b>生成 Agent</b><small>Case 持久 Session · DeepSeek / high</small></div><span class="agent-state done">等待</span></div></div>
+            <div class="lane-head review"><span class="lane-icon">审</span><div class="agent-title"><div><b>审核 Agent</b><small>每版本冷 Session · DeepSeek / high</small></div><span class="agent-state running">运行中</span></div></div>
+          </div>
+          <div class="timeline">
+            <div class="version-divider"><b>歌词 v1 · 首次生产</b><span class="tag fail">代码硬门打回</span></div>
+            <div class="turn-row">
+              <div class="turn-slot"><article class="turn-card"><div class="card-head"><span class="card-num">01</span><div><strong>总控 Agent · 初始决策</strong><small>…__supervisor</small></div><span class="state done">已完成</span></div><div class="card-section"><div class="card-label"><span>本轮业务输入</span><span>EVENT #04</span></div><p>山歌模板生产任务：参考歌词、金句、意象、规避词、韵脚。</p></div><div class="card-section"><div class="card-label"><span>本轮最终产出</span><span>总控 Skill</span></div><p><b>SEND_GENERATOR</b><br>按山歌模板生成第一版歌词。</p></div><details><summary>脱敏后的实际模型输入 / thinking</summary><pre>模型：opencode/deepseek-v4-flash
+Session：case 持久
+完整输入与 thinking 默认折叠</pre></details></article><div class="route-note">系统路由：总控 → 生成</div></div>
+              <div class="turn-slot"><article class="turn-card"><div class="card-head"><span class="card-num">02</span><div><strong>生成 Agent · 产出 v1</strong><small>…__generator</small></div><span class="state done">已完成</span></div><div class="card-section"><div class="card-label"><span>本轮业务输入</span><span>EVENT #12</span></div><p>执行山歌复合 Skill：对标分析、事件锁定、起承转合、16 行生成。</p></div><div class="card-section"><div class="card-label"><span>本轮最终产出</span><span>歌词 v1</span></div><p>山风漫过青石坡<br>河水哗哗洗衣裳<br>……</p></div><details><summary>脱敏后的实际模型输入</summary><pre>Skill：shan-song-analysis-generate
+Session：case-…__generator
+完整 Skill 与任务输入已冻结</pre></details></article></div>
+              <div class="turn-slot"></div>
+            </div>
+            <div class="system-event"><span></span><div class="system-chip"><b>系统 · 代码硬门拒绝 v1</b>金句位置不合规，仅允许修改第 4、8、9、12、13、16 行</div><span></span></div>
+            <div class="version-divider"><b>歌词 v2 · 定点返修</b><span class="tag pass">硬门通过</span></div>
+            <div class="turn-row">
+              <div class="turn-slot"></div>
+              <div class="turn-slot"><article class="turn-card"><div class="card-head"><span class="card-num">03</span><div><strong>生成 Agent · 返修 v2</strong><small>…__generator · 同一 Session</small></div><span class="state done">已完成</span></div><div class="card-section"><div class="card-label"><span>本轮业务输入</span><span>RepairTicket</span></div><p>只修改第 4、8、9、12、13、16 行；其余 10 行逐字冻结。</p></div><div class="card-section"><div class="card-label"><span>本轮最终产出</span><span>歌词 v2</span></div><p>山歌顺着河坡淌<br>传声落地山回响<br>我的那个心上人<br>……</p></div><details><summary>返修范围与模型输入</summary><pre>allowed_lines: [4,8,9,12,13,16]
+locked_lines_unchanged: true
+changed_only_allowed: true</pre></details></article><div class="route-note">系统路由：生成 → 代码硬门 → 审核</div></div>
+              <div class="turn-slot"><article class="turn-card review active"><div class="card-head"><span class="card-num">04</span><div><strong>审核 Agent · 冷审 v2</strong><small>…__reviewer__v2__64ef</small></div><span class="state running">运行中</span></div><div class="card-section"><div class="card-label"><span>本轮业务输入</span><span>EVENT #31</span></div><p>只收到歌词 v2、硬门结果、模板审核要求；不读取生成 thinking。</p></div><div class="card-section"><div class="card-label"><span>当前输出</span><span>审核 Skill</span></div><p>正在逐行检查语言、事件、起承转合、演唱性与返修范围……</p></div><details><summary>实际模型输入与审核依据</summary><pre>Skill：shan-song-unity-review
+Session：每版本新建
+完整审核依据默认折叠</pre></details></article></div>
+            </div>
+            <div class="turn-row" style="background:#fff;opacity:.58"><div class="turn-slot"><article class="turn-card"><div class="card-head"><span class="card-num">05</span><div><strong>总控 Agent · 终审交付</strong><small>等待审核通过后创建</small></div><span class="state">等待</span></div><div class="card-section"><p>审核通过后，系统才会把 v2 发送给总控。总控输出 DELIVER 后形成最终交付。</p></div></article><div class="route-note approval">预期路由：审核 → 总控 → 最终交付</div></div><div class="turn-slot"></div><div class="turn-slot"></div></div>
+          </div>
+        </div>
+        <p class="prototype-note">这是静态演示：卡片、箭头、状态和歌词均为模拟数据；真实页面会从 Case Journal 实时读取。</p>
+      </section>
+    </section>
+
+    <section class="panel artifact">
+      <div class="section-title"><div><p class="eyebrow">ARTIFACTS</p><h2>歌词版本、返修证据与最终交付</h2></div><div><button class="button" onclick="switchVersion(1)">查看 v1</button> <button class="button primary" onclick="alert('原型模式：复制最终歌词')">复制最终歌词</button></div></div>
+      <div class="artifact-grid">
+        <article class="artifact-box"><h3>歌词版本</h3><div class="tabs"><button data-version="1" onclick="switchVersion(1)">v1 · 首次生成</button><button data-version="2" class="active" onclick="switchVersion(2)">v2 · 定点返修</button></div><pre id="lyricText" class="lyric">山风漫过青石坡
+河水哗哗洗衣裳
+对岸歌声绕山梁
+山歌顺着河坡淌
+
+阿妹低头捶衣裳
+手搓白布水花亮
+山风过岭来传声
+传声落地山回响
+
+我的那个心上人
+青石板上影子长
+隔河应声暖胸膛
+一声一应心头亮
+
+我的那个心上人
+青石坡上微光亮
+山风一卷人更望
+望到天边山影亮</pre></article>
+        <article class="artifact-box"><h3>v1 → v2 行级差异</h3><div class="diff-row"><b>04</b><div><del>我的那个心上人响响</del><ins>山歌顺着河坡淌</ins></div></div><div class="diff-row"><b>08</b><div><del>我的那个心上人回淌</del><ins>传声落地山回响</ins></div></div><div class="diff-row"><b>09</b><div><del>月光照亮半坡亮</del><ins>我的那个心上人</ins></div></div><div class="diff-row"><b>12</b><div><del>我的那个心上人烫烫</del><ins>一声一应心头亮</ins></div></div><div class="diff-row"><b>13</b><div><del>月落坡前湿衣裳</del><ins>我的那个心上人</ins></div></div><div class="diff-row"><b>16</b><div><del>我的那个心上人长响</del><ins>望到天边山影亮</ins></div></div></article>
+        <article class="artifact-box delivery-box"><h3>质量门与最终交付</h3><div class="quality-list"><div class="quality"><span>16 行 / 四段四行</span><b>通过</b></div><div class="quality"><span>金句仅在第 9、13 行</span><b>通过</b></div><div class="quality"><span>冻结行逐字不变</span><b>通过</b></div><div class="quality"><span>模板审核</span><b>等待 v2 冷审</b></div><div class="quality warning"><span>返修预算</span><b>1 / 3 已使用</b></div></div><div class="delivery-meta"><b>交付条件</b><br>审核通过 → 总控 DELIVER → 代码联合谓词成立。<br><br><b>最终歌词</b><br>当前等待审核完成；通过后自动锁定为最终交付版本。</div></article>
+      </div>
+    </section>
+  </main>
+  <script>
+    const lyrics = {
+      1: `山风漫过青石坡
+河水哗哗洗衣裳
+对岸歌声绕山梁
+我的那个心上人响响
+
+阿妹低头捶衣裳
+手搓白布水花亮
+山风过岭来传声
+我的那个心上人回淌
+
+月光照亮半坡亮
+青石板上影子长
+隔河应声暖胸膛
+我的那个心上人烫烫
+
+月落坡前湿衣裳
+青石坡上微光亮
+山风一卷人更望
+我的那个心上人长响`,
+      2: `山风漫过青石坡
+河水哗哗洗衣裳
+对岸歌声绕山梁
+山歌顺着河坡淌
+
+阿妹低头捶衣裳
+手搓白布水花亮
+山风过岭来传声
+传声落地山回响
+
+我的那个心上人
+青石板上影子长
+隔河应声暖胸膛
+一声一应心头亮
+
+我的那个心上人
+青石坡上微光亮
+山风一卷人更望
+望到天边山影亮`
+    };
+    function toggleComposer() { const box = document.querySelector('#composer'); box.classList.toggle('open'); document.querySelector('#composerAction').textContent = box.classList.contains('open') ? '收起生产物料' : '展开生产物料'; }
+    function selectTemplate(card) { if (card.classList.contains('draft')) return; document.querySelectorAll('.template-card').forEach(item => item.classList.remove('selected')); card.classList.add('selected'); }
+    function selectTask(card, title) { document.querySelectorAll('.task').forEach(item => item.classList.remove('active')); card.classList.add('active'); document.querySelector('#caseTitle').textContent = title; }
+    function switchVersion(version) { document.querySelector('#lyricText').textContent = lyrics[version]; document.querySelectorAll('[data-version]').forEach(button => button.classList.toggle('active', Number(button.dataset.version) === version)); }
+  </script>
+</body>
+</html>

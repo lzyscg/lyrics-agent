@@ -1,0 +1,49 @@
+{
+  "version": "v2",
+  "roles": {
+    "generator": {
+      "skills": [
+        "shan-song-analysis-generate",
+        "shan-song-event",
+        "shan-song-arc",
+        "shan-song-compose",
+        "shan-song-line-revise"
+      ],
+      "workflow_order": [
+        "shan-song-analysis-generate",
+        "shan-song-event",
+        "shan-song-arc",
+        "shan-song-compose"
+      ],
+      "use_when": {
+        "shan-song-analysis-generate": "初次生成，提取对标证据和生产约束",
+        "shan-song-event": "初次生成或 Event 重建",
+        "shan-song-arc": "初次生成、Arc 重建或 Event 重建",
+        "shan-song-compose": "初次生成或任何影响完整歌词的上游重建",
+        "shan-song-line-revise": "存在合法 local RepairTicket 时"
+      },
+      "required_stage_artifacts": {
+        "initial_generation": ["reference_analysis", "event_card", "arc_plan", "lyric_draft"],
+        "local_line": ["repair_notes"],
+        "stanza_rewrite": ["lyric_draft"],
+        "arc_rebuild": ["arc_plan", "lyric_draft"],
+        "event_rebuild": ["event_card", "arc_plan", "lyric_draft"],
+        "full_regeneration": ["reference_analysis", "event_card", "arc_plan", "lyric_draft"]
+      },
+      "allowed_tools": ["read", "save_stage_artifact", "read_stage_artifact", "submit_lyric_candidate"],
+      "budget": {"max_model_steps": 12, "max_tool_calls": 16, "max_wall_seconds": 480},
+      "max_skill_loads_per_turn": 5,
+      "max_skill_bytes_per_turn": 524288
+    },
+    "reviewer": {
+      "skills": ["shan-song-unity-review"],
+      "workflow_order": ["shan-song-unity-review"],
+      "use_when": {"shan-song-unity-review": "每个歌词版本的冷审"},
+      "required_stage_artifacts": {"review": ["review_notes"]},
+      "allowed_tools": ["read", "save_stage_artifact", "read_stage_artifact"],
+      "budget": {"max_model_steps": 8, "max_tool_calls": 10, "max_wall_seconds": 480},
+      "max_skill_loads_per_turn": 3,
+      "max_skill_bytes_per_turn": 262144
+    }
+  }
+}

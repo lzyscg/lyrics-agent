@@ -1,0 +1,15 @@
+{
+  "template_id": "mountain-song",
+  "template_version": "v1",
+  "template_digest": "07a7518f72427258d8b6eebbdda6290d724d611a3aa8e8645365c408e85aedd4",
+  "status": "active",
+  "evidence": {
+    "legacy_real_pi_report": "reports/PI歌曲生产对话泳道Lite验收报告.md",
+    "template_runtime_real_pi_report": "reports/风格模板运行时真实Pi验收报告.md",
+    "template_evaluation_case_id": "case-20260727-161359-c4ee0f",
+    "complete_skill_chain_report": "reports/山歌模板完整Skill链真实Pi复验报告.md",
+    "complete_skill_chain_case_id": "case-20260728-154546-15d913",
+    "runtime_contract": "template-case-v1",
+    "note": "山歌原始 Skill 链已复刻进模板并由真实 Pi 复验；内容质量和 provider 配置风险见报告未解决问题"
+  }
+}

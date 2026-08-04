@@ -1,0 +1,34 @@
+{
+  "template_id": "mountain-song",
+  "template_version": "v1",
+  "template_sdk_version": "template-sdk-v1",
+  "input_schema": "input.schema.json",
+  "skill_sources": "skill-sources.json",
+  "roles": {
+    "generator": {
+      "skill": "skills/generator/SKILL.md",
+      "skill_name": "shan-song-analysis-generate",
+      "prompt": "prompts/generator.md"
+    },
+    "reviewer": {
+      "skill": "skills/reviewer/SKILL.md",
+      "skill_name": "shan-song-unity-review",
+      "prompt": "prompts/reviewer.md"
+    }
+  },
+  "validator": null,
+  "recommended_models": {
+    "supervisor": {
+      "model": "opencode/deepseek-v4-flash",
+      "thinking": "medium"
+    },
+    "generator": {
+      "model": "opencode/deepseek-v4-flash",
+      "thinking": "high"
+    },
+    "reviewer": {
+      "model": "opencode/deepseek-v4-flash",
+      "thinking": "high"
+    }
+  }
+}

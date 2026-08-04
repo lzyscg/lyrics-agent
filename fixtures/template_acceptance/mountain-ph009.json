@@ -1,0 +1,17 @@
+{
+  "inputs": {
+    "reference_lyrics": "山风吹过青石坡\n阿妹河边洗衣裳\n隔岸歌声随水响\n月光照在山梁上",
+    "golden_line": "我的那个心上人",
+    "imagery": [
+      "青石坡",
+      "河水",
+      "月光"
+    ],
+    "avoid_terms": [
+      "永远",
+      "注定"
+    ],
+    "rhyme": "ang"
+  },
+  "max_repairs": 3
+}

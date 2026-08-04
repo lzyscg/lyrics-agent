@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mountain-song unity evaluation"
+  short_description: "Mountain-song unity evaluation"
+  default_prompt: "Independently evaluate a 4x4 Chinese mountain-song lyric in a fresh review context, score production readiness, and report only problem lines, causal evidence, and minimal revision targets."

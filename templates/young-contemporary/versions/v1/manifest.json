@@ -1,0 +1,31 @@
+{
+  "template_id": "young-contemporary",
+  "template_version": "v1",
+  "template_sdk_version": "template-sdk-v1",
+  "input_schema": "input.schema.json",
+  "roles": {
+    "generator": {
+      "skill": "skills/generator/SKILL.md",
+      "prompt": "prompts/generator.md"
+    },
+    "reviewer": {
+      "skill": "skills/reviewer/SKILL.md",
+      "prompt": "prompts/reviewer.md"
+    }
+  },
+  "validator": null,
+  "recommended_models": {
+    "supervisor": {
+      "model": "opencode/deepseek-v4-flash",
+      "thinking": "medium"
+    },
+    "generator": {
+      "model": "opencode/deepseek-v4-flash",
+      "thinking": "high"
+    },
+    "reviewer": {
+      "model": "opencode/deepseek-v4-flash",
+      "thinking": "high"
+    }
+  }
+}

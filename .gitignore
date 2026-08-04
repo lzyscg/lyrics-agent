@@ -1,0 +1,16 @@
+__pycache__/
+.DS_Store
+*.py[cod]
+.pytest_cache/
+.venv/
+runtime/
+.runtime/
+*.log
+.playwright-cli/
+output/playwright/pi-swimlane-empty.png
+output/playwright/pi-swimlane-ph009-delivered.png
+output/playwright/pi-swimlane-v0-turn-cards.png
+dist/
+config/runtime.env
+*-configured.zip
+packaging/windows/.cache/

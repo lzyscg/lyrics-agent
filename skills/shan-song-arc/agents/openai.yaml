@@ -1,0 +1,4 @@
+interface:
+  display_name: "Four-stage mountain-song arc planning"
+  short_description: "Four-stage mountain-song arc planning"
+  default_prompt: "Plan an organic four-stage 起承转合 arc for a mountain-song singing event, including the reaction chain, performance escalation, recurring motif, and cadence direction. Use when turning a singing-event card into a 4x4 lyric plan without writing the final lyrics."

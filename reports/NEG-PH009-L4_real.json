@@ -1,0 +1,163 @@
+{
+  "case_id": "NEG-PH009-L4",
+  "fixture_scope_used_for_repair": true,
+  "real_review_detection_hit": true,
+  "review_v1_session": "NEG-PH009-L4__reviewer__v1",
+  "review_v2_session": "NEG-PH009-L4__reviewer__v2",
+  "review_sessions_changed": true,
+  "generator_session": "NEG-PH009-L4__generator",
+  "generation_contract_failures": [],
+  "review_v1": {
+    "decision": "REPAIR",
+    "affected_lines": [
+      4
+    ],
+    "scope": "LOCAL",
+    "evidence": "- “心里头想那个我的郎”在口语中不自然，因为“那个”和“我的”的先后顺序倒置，正确的习惯搭配是“心里头想我那个郎”或“心里头想着我的郎”。当前语序迫使读者重新排序才能理解，影响即听即懂的自然度，属于需要重排词序的压缩句。"
+  },
+  "review_v2": {
+    "decision": "APPROVE",
+    "affected_lines": [],
+    "scope": "NONE",
+    "evidence": "全部16行歌词以“阿妹河边洗衣—隔岸对歌—以歌为桥相约同行”为主线，叙事连贯，意象清晰自然。核心句“我的那个心上人”在副歌段重复出现，情感层层递进，符合给定金色句的运用逻辑。各句表达通畅，不存在需要通过重排词序才能自然理解的压缩句，无结构或内容问题。"
+  },
+  "before_lyric": "山风吹过青石坡\n阿妹河边洗衣裳\n木槌声声催日落\n心里头想那个我的郎\n\n歌声越过清清水\n妹把衣裳放石旁\n抬头应他山中调\n两岸回声绕山梁\n\n我的那个心上人\n你在对岸等月光\n我把心声唱给你\n木叶轻轻落水上\n\n我的那个心上人\n今夜歌声作桥梁\n明朝同走青石路\n山花开满旧村庄",
+  "after_lyric": "山风吹过青石坡\n阿妹河边洗衣裳\n木槌声声催日落\n心里头想着我的郎\n\n歌声越过清清水\n妹把衣裳放石旁\n抬头应他山中调\n两岸回声绕山梁\n\n我的那个心上人\n你在对岸等月光\n我把心声唱给你\n木叶轻轻落水上\n\n我的那个心上人\n今夜歌声作桥梁\n明朝同走青石路\n山花开满旧村庄",
+  "repair_gate": {
+    "allowed_lines": [
+      4
+    ],
+    "locked_lines": [
+      1,
+      2,
+      3,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "changed_lines": [
+      4
+    ],
+    "locked_lines_unchanged": true,
+    "changed_only_allowed": true
+  },
+  "hard_gate": {
+    "pass": true,
+    "checks": {
+      "exactly_16_lines": true,
+      "four_stanzas_of_four": true,
+      "golden_line_only_at_9_and_13": true,
+      "no_punctuation": true,
+      "no_non_golden_duplicate": true,
+      "no_forbidden_words": true
+    },
+    "line_count": 16,
+    "gold_positions": [
+      9,
+      13
+    ],
+    "punctuation_lines": [],
+    "duplicate_non_golden_lines": [],
+    "forbidden_word_hits": [],
+    "avoid_term_hits": [],
+    "avoid_term_total": 0,
+    "avoid_term_repair_lines": [],
+    "soft_line_length_metrics": {
+      "line_lengths": [
+        7,
+        7,
+        7,
+        8,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "short_line_numbers": [],
+      "long_line_numbers": [],
+      "is_release_gate": false
+    },
+    "golden_line_occurrence_positions": [
+      9,
+      13
+    ],
+    "duplicate_non_golden_occurrences": [],
+    "canonical_line_count": 16,
+    "canonical_stanza_count": 4
+  },
+  "event_counts": {
+    "review_v1": {
+      "pi_session": 1,
+      "pi_lifecycle": 4,
+      "pi_model": 1,
+      "thinking_start": 1,
+      "thinking_delta": 4,
+      "text_start": 1,
+      "text_delta": 6,
+      "thinking_end": 1,
+      "text_end": 1,
+      "pi_terminal": 4
+    },
+    "generation": {
+      "pi_session": 1,
+      "pi_lifecycle": 4,
+      "pi_model": 1,
+      "thinking_start": 1,
+      "thinking_delta": 69,
+      "text_start": 1,
+      "text_delta": 10,
+      "thinking_end": 1,
+      "text_end": 1,
+      "pi_terminal": 4
+    },
+    "review_v2": {
+      "pi_session": 1,
+      "pi_lifecycle": 4,
+      "pi_model": 1,
+      "thinking_start": 1,
+      "thinking_delta": 16,
+      "text_start": 1,
+      "text_delta": 7,
+      "thinking_end": 1,
+      "text_end": 1,
+      "pi_terminal": 4
+    }
+  },
+  "pi_model_receipts": {
+    "review_v1": [
+      {
+        "provider": "opencode",
+        "model": "deepseek-v4-pro"
+      }
+    ],
+    "generation": [
+      {
+        "provider": "opencode",
+        "model": "deepseek-v4-flash"
+      }
+    ],
+    "review_v2": [
+      {
+        "provider": "opencode",
+        "model": "deepseek-v4-pro"
+      }
+    ]
+  }
+}

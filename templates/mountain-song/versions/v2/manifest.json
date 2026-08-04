@@ -1,0 +1,70 @@
+{
+  "template_id": "mountain-song",
+  "template_version": "v2",
+  "template_sdk_version": "template-sdk-v1",
+  "input_schema": "input.schema.json",
+  "skill_policy": "skill-policy.json",
+  "roles": {
+    "generator": {
+      "skills": [
+        {
+          "name": "shan-song-analysis-generate",
+          "path": "skills/generator/shan-song-analysis-generate/SKILL.md",
+          "sha256": "f6dd417a89789cac460e4bc7c09aec47918a4716234dc239381395202466a511",
+          "references": []
+        },
+        {
+          "name": "shan-song-event",
+          "path": "skills/generator/shan-song-event/SKILL.md",
+          "sha256": "fd7aefb5671cce5f78a35d8df530c2deaa96175433db4dc749031873ac22efbb",
+          "references": ["skills/generator/shan-song-event/references/event-card.md"]
+        },
+        {
+          "name": "shan-song-arc",
+          "path": "skills/generator/shan-song-arc/SKILL.md",
+          "sha256": "7647997d4d5d06a4e1174ab217612f5b2622d9ff57754df62647c5a141ba95d5",
+          "references": ["skills/generator/shan-song-arc/references/arc-card.md"]
+        },
+        {
+          "name": "shan-song-compose",
+          "path": "skills/generator/shan-song-compose/SKILL.md",
+          "sha256": "897ef00fb5ad2df926b2ca07730f34f0b57869235201d7688d78854fcbca93c5",
+          "references": ["skills/generator/shan-song-compose/references/composition-brief.md"]
+        },
+        {
+          "name": "shan-song-line-revise",
+          "path": "skills/generator/shan-song-line-revise/SKILL.md",
+          "sha256": "71d506763bcc7afd166a711c35d1408a4a2009b03275300c2adeb237ffc6d1c0",
+          "references": ["skills/generator/shan-song-line-revise/references/repair-protocol.md"]
+        }
+      ],
+      "prompt": "prompts/generator.md"
+    },
+    "reviewer": {
+      "skills": [
+        {
+          "name": "shan-song-unity-review",
+          "path": "skills/reviewer/shan-song-unity-review/SKILL.md",
+          "sha256": "d009c4ca70ae42845231a3609269a4673c34e7d5cf61b4683580717aa224104f",
+          "references": ["skills/reviewer/shan-song-unity-review/references/review-rubric.md"]
+        }
+      ],
+      "prompt": "prompts/reviewer.md"
+    }
+  },
+  "validator": null,
+  "recommended_models": {
+    "supervisor": {
+      "model": "opencode/deepseek-v4-flash",
+      "thinking": "medium"
+    },
+    "generator": {
+      "model": "opencode/deepseek-v4-flash",
+      "thinking": "high"
+    },
+    "reviewer": {
+      "model": "opencode/deepseek-v4-flash",
+      "thinking": "high"
+    }
+  }
+}

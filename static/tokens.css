@@ -1,0 +1,35 @@
+:root {
+  color-scheme: light;
+  --color-canvas: #F4EFE6;
+  --color-surface: #FFFCF7;
+  --color-surface-muted: #F2EBE2;
+  --color-surface-input: #F5EFE7;
+  --color-border: #D9CFC2;
+  --color-border-strong: #BDAF9F;
+  --color-ink: #29231D;
+  --color-ink-muted: #746A5E;
+  --color-brand: #B7462F;
+  --color-brand-hover: #9E3927;
+  --color-status-running: #416F89;
+  --color-status-waiting: #805314;
+  --color-status-success: #2F684F;
+  --color-status-failed: #A44343;
+  --surface-status-running: #E7EFF3;
+  --surface-status-waiting: #F7EEDC;
+  --surface-status-success: #E7F1EC;
+  --surface-status-failed: #F6E8E8;
+  --font-sans: "Noto Sans SC", "PingFang SC", sans-serif;
+  --font-serif: "Noto Serif SC", "Songti SC", serif;
+  --font-mono: "SFMono-Regular", "JetBrains Mono", monospace;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --motion-fast: 150ms;
+  --motion-base: 220ms;
+  --shadow-drawer: -16px 12px 40px rgba(47, 36, 24, 0.14);
+}
