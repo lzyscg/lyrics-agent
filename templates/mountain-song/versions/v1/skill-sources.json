@@ -1,0 +1,37 @@
+{
+  "generator": [
+    {
+      "name": "shan-song-analysis-generate",
+      "source": "skills/shan-song-analysis-generate/SKILL.md",
+      "sha256": "f6dd417a89789cac460e4bc7c09aec47918a4716234dc239381395202466a511"
+    },
+    {
+      "name": "shan-song-event",
+      "source": "skills/shan-song-event/SKILL.md",
+      "sha256": "fd7aefb5671cce5f78a35d8df530c2deaa96175433db4dc749031873ac22efbb"
+    },
+    {
+      "name": "shan-song-arc",
+      "source": "skills/shan-song-arc/SKILL.md",
+      "sha256": "7647997d4d5d06a4e1174ab217612f5b2622d9ff57754df62647c5a141ba95d5"
+    },
+    {
+      "name": "shan-song-compose",
+      "source": "skills/shan-song-compose/SKILL.md",
+      "sha256": "897ef00fb5ad2df926b2ca07730f34f0b57869235201d7688d78854fcbca93c5"
+    },
+    {
+      "name": "shan-song-line-revise",
+      "source": "skills/shan-song-line-revise/SKILL.md",
+      "sha256": "71d506763bcc7afd166a711c35d1408a4a2009b03275300c2adeb237ffc6d1c0"
+    }
+  ],
+  "reviewer": [
+    {
+      "name": "shan-song-unity-review",
+      "source": "skills/shan-song-unity-review/SKILL.md",
+      "sha256": "d009c4ca70ae42845231a3609269a4673c34e7d5cf61b4683580717aa224104f"
+    }
+  ],
+  "runtime_override": "template-runtime-output-boundary-v1"
+}

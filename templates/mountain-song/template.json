@@ -1,0 +1,17 @@
+{
+  "template_id": "mountain-song",
+  "display_name": "山歌民歌",
+  "description": "围绕单一山村生活事件、口头唱法和起承转合生成四段十六行歌词",
+  "default_version": "v1",
+  "development_version": "v2",
+  "versions": {
+    "v1": {
+      "status": "active",
+      "attestation": "acceptance/v1/attestation.json"
+    },
+    "v2": {
+      "status": "draft",
+      "attestation": null
+    }
+  }
+}

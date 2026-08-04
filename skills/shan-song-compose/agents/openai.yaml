@@ -1,0 +1,4 @@
+interface:
+  display_name: "Integrated mountain-song lyric composition"
+  short_description: "Integrated mountain-song lyric composition"
+  default_prompt: "Compose a complete 4x4 Chinese mountain-song lyric from a singing-event card and four-stage arc, integrating scene, regional surface, call-and-response, repetition, cadence, and natural speech from the start. Use when producing a 16-line lyric prototype for method testing."

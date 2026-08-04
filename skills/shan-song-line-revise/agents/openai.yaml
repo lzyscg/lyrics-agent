@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mountain-song minimal line revision"
+  short_description: "Repair only independently flagged lyric lines"
+  default_prompt: "Use $shan-song-line-revise to repair only the problem lines identified by an independent production review."

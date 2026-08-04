@@ -1,0 +1,148 @@
+name: Windows portable internal trial
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  base-package:
+    name: Build and audit no-Key base package
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install test dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check -r requirements.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Python test dependency installation failed.' }
+
+      - name: Full Python and Node test suites
+        shell: pwsh
+        run: |
+          python -m unittest discover -s tests -q
+          if ($LASTEXITCODE -ne 0) { throw 'Full Python test suite failed.' }
+          node --test tests/*.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Full Node test suite failed.' }
+          python scripts/template_cli.py scan
+          if ($LASTEXITCODE -ne 0) { throw 'Template scan failed.' }
+          git diff --check
+          if ($LASTEXITCODE -ne 0) { throw 'Git diff check failed.' }
+
+      - name: Build no-Key base archive
+        id: base
+        shell: pwsh
+        run: |
+          $result = & packaging/windows/build-portable.ps1 -ReleaseVersion "ci-$env:GITHUB_RUN_NUMBER"
+          if ($LASTEXITCODE -ne 0) { throw 'Base portable build failed.' }
+          $line = @($result | Where-Object { $_ -like 'path=*' }) | Select-Object -Last 1
+          if (-not $line) { throw 'Base portable build did not return an archive path.' }
+          $archive = $line.Substring(5)
+          if (-not (Test-Path -LiteralPath $archive)) { throw 'Base portable archive is missing.' }
+          "archive=$archive" >> $env:GITHUB_OUTPUT
+
+      - name: Audit base archive and run no-provider smoke
+        id: audit
+        shell: pwsh
+        run: |
+          $archive = '${{ steps.base.outputs.archive }}'
+          $audit = & python packaging/windows/archive_audit.py $archive --base
+          if ($LASTEXITCODE -ne 0) { throw 'Base archive audit failed.' }
+          $audit | Tee-Object -FilePath base-audit.json
+          $smokeRoot = Join-Path $env:RUNNER_TEMP 'Pi 歌词生产台 no provider smoke'
+          Expand-Archive -LiteralPath $archive -DestinationPath $smokeRoot -Force
+          $packageRoot = Get-ChildItem -LiteralPath $smokeRoot -Directory | Select-Object -First 1
+          if ($null -eq $packageRoot) { throw 'Base archive did not contain one package root.' }
+          & packaging/windows/smoke-portable.ps1 -PackageRoot $packageRoot.FullName -NoProvider -EvidencePath (Join-Path $env:RUNNER_TEMP 'no-provider-smoke.json')
+          if ($LASTEXITCODE -ne 0) { throw 'No-provider smoke failed.' }
+          Get-FileHash -LiteralPath $archive -Algorithm SHA256 |
+            ForEach-Object { "{0}  {1}" -f $_.Hash.ToLowerInvariant(), $_.Path } |
+            Set-Content -LiteralPath base-archive.sha256 -Encoding ascii
+
+      - name: Upload audited no-Key package only
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-portable-no-key-${{ github.sha }}
+          if-no-files-found: error
+          path: |
+            ${{ steps.base.outputs.archive }}
+            base-archive.sha256
+            base-audit.json
+            ${{ runner.temp }}/no-provider-smoke.json
+
+  real-provider-smoke:
+    name: Protected real-provider smoke
+    if: github.event_name == 'workflow_dispatch'
+    needs: base-package
+    runs-on: windows-2022
+    # Configure this Environment with required reviewers and the
+    # OPENCODE_TRIAL_API_KEY secret. The configured archive never leaves it.
+    environment: windows-portable-trial
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build, configure locally, and smoke from a Chinese space path
+        shell: pwsh
+        run: |
+          $secretFile = Join-Path $env:RUNNER_TEMP ("opencode-trial-" + [guid]::NewGuid().ToString('N') + '.txt')
+          $configuredArchive = Join-Path $env:RUNNER_TEMP 'configured-trial.zip'
+          $extractRoot = Join-Path $env:RUNNER_TEMP 'Pi 歌词生产台 真实试烟'
+          $evidence = Join-Path $env:RUNNER_TEMP 'provider-smoke.json'
+          try {
+            # The secret is written directly to this short-lived file; it is
+            # never exported, echoed, used in an argument, or uploaded.
+            [System.IO.File]::WriteAllText($secretFile, "${{ secrets.OPENCODE_TRIAL_API_KEY }}" + [Environment]::NewLine, [System.Text.UTF8Encoding]::new($false))
+            if ((Get-Item -LiteralPath $secretFile).Length -le 1) { throw 'Protected trial Key is not configured.' }
+            $result = & packaging/windows/build-portable.ps1 -ReleaseVersion "manual-$env:GITHUB_RUN_NUMBER"
+            if ($LASTEXITCODE -ne 0) { throw 'Base portable build failed.' }
+            $line = @($result | Where-Object { $_ -like 'path=*' }) | Select-Object -Last 1
+            if (-not $line) { throw 'Base portable build did not return an archive path.' }
+            $baseArchive = $line.Substring(5)
+            $baseAudit = & python packaging/windows/archive_audit.py $baseArchive --base
+            if ($LASTEXITCODE -ne 0) { throw 'Base archive audit failed.' }
+            $baseAudit | Out-Null
+            $injection = & python packaging/windows/inject_trial_config.py $baseArchive $configuredArchive $secretFile
+            if ($LASTEXITCODE -ne 0) { throw 'Local trial configuration injection failed.' }
+            $injection | Out-Null
+            $configuredAudit = & python packaging/windows/archive_audit.py $configuredArchive --configured
+            if ($LASTEXITCODE -ne 0) { throw 'Configured archive audit failed.' }
+            $configuredAudit | Out-Null
+            Expand-Archive -LiteralPath $configuredArchive -DestinationPath $extractRoot -Force
+            $packageRoot = Get-ChildItem -LiteralPath $extractRoot -Directory | Select-Object -First 1
+            if ($null -eq $packageRoot) { throw 'Configured archive did not contain one package root.' }
+            & packaging/windows/smoke-portable.ps1 -PackageRoot $packageRoot.FullName -Provider -EvidencePath $evidence
+            if ($LASTEXITCODE -ne 0) { throw 'Real-provider smoke did not deliver a fresh fixture Case.' }
+            # The evidence writer contains only selected public status, turn,
+            # session and gate fields. Reject accidental secret-like fields.
+            if (Select-String -LiteralPath $evidence -Pattern '(?i)opencode_api_key|pi_api_key|thinking|journal|runtime\.env' -Quiet) {
+              throw 'Provider smoke evidence contains a forbidden field.'
+            }
+          } finally {
+            Remove-Item -LiteralPath $secretFile -Force -ErrorAction SilentlyContinue
+            Remove-Item -LiteralPath $configuredArchive -Force -ErrorAction SilentlyContinue
+            Remove-Item -LiteralPath $extractRoot -Recurse -Force -ErrorAction SilentlyContinue
+            Get-ChildItem -LiteralPath $env:RUNNER_TEMP -Filter 'PiSmoke-*' -Directory -ErrorAction SilentlyContinue |
+              Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+            Get-ChildItem -LiteralPath dist -Filter '*configured*.zip' -File -ErrorAction SilentlyContinue |
+              Remove-Item -Force -ErrorAction SilentlyContinue
+          }

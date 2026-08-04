@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pi 歌词生产台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23B7462F'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' fill='white'%3EP%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/tokens.css">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div id="appShell" class="app-shell">
+    <a class="skip-link" href="#appMain">跳到主要内容</a>
+    <header id="globalNav" class="global-nav">
+      <a data-nav class="brand" href="/tasks"><span id="productTitle">Pi 歌词生产台</span></a>
+      <nav aria-label="全局导航">
+        <a data-nav href="/tasks">生产任务</a>
+        <a data-nav href="/tasks/new">新建任务</a>
+        <a data-nav href="/templates">模板中心</a>
+      </nav>
+      <span id="runtimeStatus" role="status" aria-live="polite" data-status="pending">正在检查服务</span>
+    </header>
+    <main id="appMain" tabindex="-1">
+      <p id="routeStatus" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
+      <p id="routeError" class="visually-hidden" role="alert" aria-atomic="true" hidden></p>
+      <section id="tasksPage" data-page="tasks" hidden>
+        <header class="page-header">
+          <div><p class="eyebrow">PRODUCTION CASES</p><h1 id="pageTitle" class="page-title">生产任务</h1></div>
+          <a data-nav class="primary-action" href="/tasks/new">新建歌词任务</a>
+        </header>
+        <section id="taskStats" class="task-stats" aria-label="任务状态统计"></section>
+        <form id="taskFilters" class="task-filters" role="search">
+          <label>搜索任务<input id="taskSearch" name="q" type="search"></label>
+          <label>状态<select id="taskStatusFilter" name="status"></select></label>
+          <label>模板<select id="taskTemplateFilter" name="template"></select></label>
+          <label>排序<select id="taskSort" name="sort"></select></label>
+        </form>
+        <div class="task-table-wrap">
+          <table class="task-table">
+            <thead><tr><th scope="col">生产任务</th><th scope="col">状态</th><th scope="col">风格模板</th><th scope="col">当前阶段</th><th scope="col">返修</th><th scope="col">更新时间</th></tr></thead>
+            <tbody id="taskTableBody"></tbody>
+          </table>
+        </div>
+        <nav id="taskPagination" class="pagination" aria-label="生产任务分页"></nav>
+      </section>
+      <section id="newTaskPage" data-page="task-new" hidden>
+        <header class="create-page-head">
+          <p class="eyebrow">NEW PRODUCTION</p>
+          <h1 class="page-title">新建歌词生产任务</h1>
+          <p>模板决定核心风格和审核标准；创建后模板版本与三 Agent 配置将冻结到 Case。</p>
+        </header>
+        <div class="create-layout">
+          <nav class="create-steps" aria-label="创建任务步骤">
+            <button type="button" data-step="1">01 选择风格模板</button>
+            <button type="button" data-step="2">02 填写生产物料</button>
+            <button type="button" data-step="3">03 配置 Agent 模型</button>
+            <button type="button" data-step="4">04 确认并启动</button>
+          </nav>
+          <form id="templateCaseForm" class="create-workspace">
+            <section id="createStepTemplate" data-create-step="1">
+              <h2>选择风格模板</h2>
+              <div id="templateCatalog" class="template-catalog" aria-live="polite"></div>
+              <div id="templateCatalogError" class="template-catalog-error" role="alert" hidden><span id="templateCatalogErrorText"></span><button id="retryTemplatesBtn" type="button">重新加载模板</button></div>
+              <label id="templateVersionWrap" class="template-version" hidden>模板版本<select id="templateVersion" disabled></select></label>
+            </section>
+            <section id="createStepInputs" data-create-step="2" hidden>
+              <h2>填写生产物料</h2>
+              <div id="templateFields" class="template-fields"></div>
+              <div id="templateFormError" class="template-form-error" role="alert" hidden></div>
+              <label>最大自动返修轮数<select id="maxRepairs"><option value="3">3</option><option value="2">2</option></select></label>
+            </section>
+            <section id="createStepModels" data-create-step="3" hidden>
+              <h2>配置 Agent 模型</h2>
+              <fieldset id="agentModelConfig" class="agent-config"><legend>三 Agent 冻结配置</legend><p id="portableModelConfigSummary" role="status" hidden></p><div id="modelCatalogError" class="model-catalog-error" role="alert" hidden><span id="modelCatalogErrorText"></span><button id="retryModelsBtn" type="button">重新加载模型</button></div><div class="agent-config-grid">
+                <article class="agent-config-card" data-role="supervisor"><h3>总控 Agent</h3><label>提供商<select id="supervisorProvider" disabled></select></label><label>模型<select id="supervisorModel" disabled></select></label><label>Thinking<select id="supervisorThinking" disabled></select></label></article>
+                <article class="agent-config-card" data-role="generator"><h3>生成 Agent</h3><label>提供商<select id="generatorProvider" disabled></select></label><label>模型<select id="generatorModel" disabled></select></label><label>Thinking<select id="generatorThinking" disabled></select></label></article>
+                <article class="agent-config-card" data-role="reviewer"><h3>审核 Agent</h3><label>提供商<select id="reviewerProvider" disabled></select></label><label>模型<select id="reviewerModel" disabled></select></label><label>Thinking<select id="reviewerThinking" disabled></select></label></article>
+              </div></fieldset>
+            </section>
+            <section id="createStepConfirm" data-create-step="4" hidden>
+              <h2>确认并启动</h2>
+              <p>以下配置会在创建后冻结到 Case，运行中不可修改。</p>
+              <dl id="createConfirmation" class="create-confirmation"></dl>
+              <div id="createSubmitError" class="template-form-error" role="alert" hidden></div>
+            </section>
+            <footer class="create-actions">
+              <button id="createBackBtn" type="button" hidden>上一步</button>
+              <button id="createNextBtn" class="primary-action" type="button">下一步</button>
+              <button id="createSubmitBtn" class="primary-action" type="submit" hidden>创建 Case 并开始真实生产</button>
+            </footer>
+          </form>
+        </div>
+      </section>
+      <section id="casePage" data-page="case" hidden>
+        <div id="caseEmptyState" class="panel" hidden><h2>未找到生产任务</h2><p></p><a data-nav href="/tasks">返回生产任务</a></div>
+        <div id="caseWorkspace">
+          <header id="caseHeader" class="case-header">
+            <div><p id="caseIdLabel" class="technical-meta"></p><h1 id="caseTaskTitle" class="page-title" tabindex="-1">尚未选择生产任务</h1><p id="caseSummary">选择任务查看完整 Agent 轮次</p></div>
+            <div id="caseActions" class="case-actions">
+              <span id="caseStatusBadge" class="case-status-badge" role="status" aria-live="polite" data-status="pending">任务状态待加载</span>
+              <form id="continueForm" class="continue-form">
+                <div class="continue-field"><label for="continueTarget">人工继续目标</label><select id="continueTarget" aria-describedby="continueTargetHelp"><option value="supervisor">发送给总控</option><option value="generator">发送给生成</option></select><small id="continueTargetHelp">审核需新冷审；当前人工继续仅支持生成或总控。</small></div>
+                <div class="continue-field"><label for="continueInstruction">人工补充指令</label><input id="continueInstruction" aria-describedby="continueInstructionHelp" placeholder="waiting_human 时输入补充指令"><small id="continueInstructionHelp">该指令会作为独立人工介入写入 Journal；实际模型输入另行展示。</small></div>
+                <button type="submit">人工继续</button><button id="stopBtn" type="button">停止当前 Agent</button><button id="cancelBtn" class="danger" type="button">结束整个任务</button>
+              </form>
+            </div>
+          </header>
+          <aside id="blockingBanner" class="blocking-banner" hidden><div class="blocking-mark">!</div><div class="blocking-copy"><p class="eyebrow">FLOW PAUSED · FAIL CLOSED</p><strong id="blockingReason">任务正在等待人工处理</strong><span id="blockingDetails"></span></div><span id="blockingCode" class="blocking-code"></span></aside>
+          <nav class="case-tabs" aria-label="Case 栏目"><a data-nav data-case-tab="process">生产过程</a><a data-nav data-case-tab="artifacts">歌词产物</a><a data-nav data-case-tab="info">Case 信息</a></nav>
+          <section id="caseProcessPanel" data-case-panel="process">
+            <div class="lane-scroll"><div id="laneBoard" class="lane-board"><div class="lane-heads">
+              <div class="lane-head" data-role="supervisor"><span class="agent-icon">总</span><div class="agent-meta"><h3>总控 Agent</h3><small class="agent-model">等待 Case 配置</small></div><b class="agent-state">等待</b></div>
+              <div class="lane-head" data-role="generator"><span class="agent-icon">生</span><div class="agent-meta"><h3>生成 Agent</h3><small class="agent-model">等待 Case 配置</small></div><b class="agent-state">等待</b></div>
+              <div class="lane-head" data-role="reviewer"><span class="agent-icon">审</span><div class="agent-meta"><h3>审核 Agent</h3><small class="agent-model">等待 Case 配置</small></div><b class="agent-state">等待</b></div>
+            </div><div id="timeline" class="timeline"><div class="timeline-empty"><span>01</span><strong>选择一个生产任务</strong></div></div><svg id="links" aria-hidden="true"><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z"></path></marker></defs></svg></div></div>
+          </section>
+          <section id="caseArtifactsPanel" data-case-panel="artifacts" hidden>
+            <div class="section-title"><div><p class="eyebrow">ARTIFACTS</p><h2>歌词版本与最终交付</h2></div><div class="artifact-actions"><button id="copyFinalLyricBtn" type="button" disabled>复制最终歌词</button><button id="exportFinalLyricBtn" type="button" disabled>导出 UTF-8 文本</button></div></div>
+            <p id="artifactActionStatus" class="artifact-action-status" role="status" aria-live="polite"></p>
+            <section class="artifact-section"><h3>最终交付歌词</h3><article id="finalDeliveryLyric" class="lyric-text">尚无最终交付歌词</article></section>
+            <section class="artifact-section"><h3>歌词版本</h3><nav id="lyricVersionTimeline" class="tabs" aria-label="歌词版本"></nav><article id="lyricVersionBody" class="lyric-text">尚无歌词版本</article></section>
+            <section class="artifact-section"><h3>相邻版本行级差异</h3><div id="lyricLineDiff" class="diff empty">尚未记录相邻歌词版本，无法展示行级差异。</div></section>
+            <section class="artifact-section"><h3>审核 Session 历史</h3><div id="reviewSessionHistory" class="session-history">尚未记录审核 Session。</div></section>
+            <section class="artifact-section"><h3>定点返修冻结门禁</h3><div id="frozenLineGate" class="gate-result">尚未记录冻结门禁结果。</div></section>
+          </section>
+          <section id="caseInfoPanel" data-case-panel="info" hidden><header class="section-title"><div><p class="eyebrow">CASE SNAPSHOT</p><h2>已冻结的 Case 信息</h2></div></header><section class="case-info-section"><h3>业务输入</h3><dl id="caseInputSummary"></dl></section><section class="case-info-section"><h3>模板与 Runtime 快照</h3><dl id="caseRuntimeSnapshot"></dl></section><section class="case-info-section"><h3>三 Agent 冻结配置</h3><div id="caseAgentSnapshots"></div></section><section class="case-info-section"><h3>Session 历史</h3><div id="caseSessionHistory"></div></section></section>
+        </div>
+      </section>
+      <section id="templatesPage" data-page="templates" hidden><header class="page-header"><div><p class="eyebrow">SAFE DEVELOPMENT CATALOG</p><h1 class="page-title">模板中心</h1></div></header><form id="templateCatalogFilters" class="template-catalog-filters" role="search"><label>搜索模板<input id="templateCatalogSearch" type="search" name="q"></label><label>状态<select id="templateCatalogStatus" name="status"><option value="">全部状态</option><option value="active">可生产</option><option value="draft">开发中</option></select></label></form><div id="templateList" class="template-list" aria-live="polite"></div></section>
+      <section id="templatePage" data-page="template" hidden><div id="templateDetail" aria-live="polite"></div></section>
+      <section id="notFoundPage" data-page="not-found" hidden></section>
+    </main>
+    <aside id="turnDrawer" class="turn-drawer" role="dialog" aria-modal="true" aria-labelledby="turnDrawerTitle" hidden></aside>
+  </div>
+  <script src="/static/model-config.js"></script>
+  <script src="/static/template-composer.js"></script>
+  <script src="/static/navigation.js"></script>
+  <script src="/static/task-center.js"></script>
+  <script src="/static/case-trace.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

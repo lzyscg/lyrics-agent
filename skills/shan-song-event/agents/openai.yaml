@@ -1,0 +1,4 @@
+interface:
+  display_name: "Singing event extraction and performance archetype card"
+  short_description: "Singing event extraction and performance archetype card"
+  default_prompt: "Extract a unified singing-event card from source lyrics, a golden line, and theme evidence before lyric generation. Use when analyzing a Chinese mountain-song or folk-song reference and deciding who is singing to whom, where, through what action, and with what vocal behavior."

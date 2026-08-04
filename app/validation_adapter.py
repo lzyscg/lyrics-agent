@@ -1,0 +1,71 @@
+"""Adapt canonical Lite lyrics to the bundled deterministic validator."""
+
+from __future__ import annotations
+
+from .canonical import CanonicalLyric, locked_lines_unchanged
+from .validator import validate_lyric
+
+
+def validate_canonical(
+    lyric: CanonicalLyric,
+    golden_line: str | None,
+    forbidden_words: str = "",
+    *,
+    avoid_terms: list[str] | None = None,
+) -> dict:
+    result = validate_lyric(
+        lyric.text,
+        golden_line,
+        forbidden_words,
+        avoid_terms=avoid_terms,
+    )
+    occurrence_positions = (
+        [
+            number
+            for number, line in enumerate(lyric.lines, 1)
+            if golden_line is not None and golden_line in line
+        ]
+        if golden_line
+        else []
+    )
+    occurrence_gate = not golden_line or (
+        occurrence_positions == [9, 13]
+        and lyric.lines[8] == golden_line
+        and lyric.lines[12] == golden_line
+    )
+    result["checks"]["golden_line_only_at_9_and_13"] = occurrence_gate
+    result["golden_line_occurrence_positions"] = occurrence_positions
+    result["duplicate_non_golden_occurrences"] = [
+        {
+            "text": duplicate,
+            "positions": [
+                number
+                for number, line in enumerate(lyric.lines, 1)
+                if line == duplicate
+            ],
+        }
+        for duplicate in result.get("duplicate_non_golden_lines", [])
+    ]
+    result["pass"] = all(result["checks"].values())
+    result["canonical_line_count"] = len(lyric.lines)
+    result["canonical_stanza_count"] = len(lyric.stanzas)
+    return result
+
+
+def validate_local_repair(
+    before: CanonicalLyric,
+    after: CanonicalLyric,
+    allowed_lines: list[int],
+) -> dict:
+    changed = [
+        number
+        for number, (old, new) in enumerate(zip(before.lines, after.lines), 1)
+        if old != new
+    ]
+    return {
+        "allowed_lines": list(allowed_lines),
+        "locked_lines": [line for line in range(1, 17) if line not in allowed_lines],
+        "changed_lines": changed,
+        "locked_lines_unchanged": locked_lines_unchanged(before, after, allowed_lines),
+        "changed_only_allowed": set(changed).issubset(set(allowed_lines)),
+    }

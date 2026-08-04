@@ -1,0 +1,12 @@
+{
+  "template_id": "young-contemporary",
+  "display_name": "年轻当代",
+  "description": "面向十八至三十岁听众的现代中文流行歌词草案模板",
+  "development_version": "v1",
+  "versions": {
+    "v1": {
+      "status": "draft",
+      "attestation": null
+    }
+  }
+}
